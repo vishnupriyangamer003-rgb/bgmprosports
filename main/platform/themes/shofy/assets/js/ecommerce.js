@@ -22,6 +22,34 @@ $(() => {
         }
     }
 
+    const showSubscribeSuccessModal = (message) => {
+        const $modal = $(`
+            <div class="modal fade tp-subscribe-success-modal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered justify-content-center">
+                    <div class="modal-content text-center p-4">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#437a43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2l4 -4"></path></svg>
+                            </div>
+                            <p class="mb-2"></p>
+                            <p class="text-muted small mb-4">Didn't receive it? Please check your Spam/Junk folder too.</p>
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `)
+
+        $modal.find('p').first().text(message)
+        $('body').append($modal)
+
+        const modalInstance = new bootstrap.Modal($modal[0])
+
+        $modal.on('hidden.bs.modal', () => $modal.remove())
+
+        modalInstance.show()
+    }
+
     const handleUpdateCart = (element) => {
         let form
 
@@ -348,7 +376,7 @@ $(() => {
 
                     $form.find('input').val('')
 
-                    Theme.showSuccess(message)
+                    showSubscribeSuccessModal(message)
 
                     document.dispatchEvent(new CustomEvent('newsletter.subscribed', {
                         detail: { email: email }
