@@ -94,10 +94,12 @@ Theme.handleError = (data) => {
         } else if (typeof data.responseJSON.message !== 'undefined') {
             Theme.showError(data.responseJSON.message)
         } else {
-            Theme.showError(data.responseJSON.join(', ').join(', '))
+            Theme.showError(data.responseJSON.join(', '))
         }
+    } else if (data instanceof Error || typeof data.message === 'string') {
+        Theme.showError(data.message)
     } else {
-        Theme.showError(data.statusText)
+        Theme.showError(data && data.statusText ? data.statusText : 'Something went wrong. Please try again.')
     }
 }
 
