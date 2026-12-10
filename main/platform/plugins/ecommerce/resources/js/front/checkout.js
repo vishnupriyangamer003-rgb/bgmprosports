@@ -32,6 +32,67 @@ const showToast = (type, message) => {
     }).showToast()
 }
 
+const TAX_INFORMATION_FIELD_RULES = {
+    'tax-information-company-name': {
+        allowed: /^[\p{L}\p{N}\s.,&'\-()]+$/u,
+        hasLetter: /[\p{L}]/u,
+        requiredMessage: 'Please enter the company name.',
+        invalidMessage: 'Please enter a valid company name.',
+    },
+    'tax-information-company-address': {
+        allowed: /^[\p{L}\p{N}\s.,\-/#']+$/u,
+        hasLetter: /[\p{L}]/u,
+        requiredMessage: 'Please enter the company address.',
+        invalidMessage: 'Please enter a valid company address.',
+    },
+    'tax-information-company-tax-code': {
+        allowed: /^[A-Za-z0-9-]+$/,
+        requiredMessage: 'Please enter the company code.',
+        invalidMessage: 'Please enter a valid company code.',
+    },
+}
+
+const clearTaxInformationFieldState = ($input) => {
+    $input.removeClass('is-invalid is-valid')
+    $input.siblings('.invalid-feedback, .valid-feedback').remove()
+    $input.closest('.form-group').removeClass('field-is-invalid has-error')
+}
+
+const validateTaxInformationField = ($input) => {
+    const rules = TAX_INFORMATION_FIELD_RULES[$input.attr('id')]
+
+    if (!rules) {
+        return true
+    }
+
+    if (!$('#with_tax_information').is(':checked')) {
+        clearTaxInformationFieldState($input)
+        return true
+    }
+
+    const value = ($input.val() || '').trim()
+
+    clearTaxInformationFieldState($input)
+
+    if (!value) {
+        $input.addClass('is-invalid')
+        $input.after(`<div class="invalid-feedback">${rules.requiredMessage}</div>`)
+        return false
+    }
+
+    const isValidFormat = rules.allowed.test(value) && (!rules.hasLetter || rules.hasLetter.test(value))
+
+    if (!isValidFormat) {
+        $input.addClass('is-invalid')
+        $input.after(`<div class="invalid-feedback">${rules.invalidMessage}</div>`)
+        return false
+    }
+
+    $input.addClass('is-valid')
+
+    return true
+}
+
 class MainCheckout {
     constructor() {
         new CheckoutAddress().init()
@@ -145,6 +206,29 @@ class MainCheckout {
                 document.dispatchEvent(new CustomEvent('checkout:validation-failed', {
                     detail: { field: 'agree_terms_and_policy', message: errorMessage }
                 }))
+            }
+
+            if ($('#with_tax_information').is(':checked')) {
+                let firstTaxError = null
+
+                $.each(Object.keys(TAX_INFORMATION_FIELD_RULES), (index, id) => {
+                    const $input = $(`#${id}`)
+
+                    if ($input.length && !validateTaxInformationField($input) && !firstTaxError) {
+                        firstTaxError = $input.siblings('.invalid-feedback').text()
+                    }
+                })
+
+                if (firstTaxError) {
+                    event.preventDefault()
+                    event.stopImmediatePropagation()
+
+                    MainCheckout.showError(firstTaxError)
+
+                    document.dispatchEvent(new CustomEvent('checkout:validation-failed', {
+                        detail: { field: 'tax_information', message: firstTaxError }
+                    }))
+                }
             }
         }, true)
 
@@ -440,8 +524,19 @@ class MainCheckout {
 
         $(document).on('change', `${customerTaxInformationForm} #with_tax_information`, (event) => {
             const _self = $(event.currentTarget)
+            const isChecked = _self.is(':checked')
 
-            $('.tax-information-form-wrapper').toggle(_self.is(':checked'))
+            $('.tax-information-form-wrapper').toggle(isChecked)
+
+            if (!isChecked) {
+                $.each(Object.keys(TAX_INFORMATION_FIELD_RULES), (index, id) => {
+                    clearTaxInformationFieldState($(`#${id}`))
+                })
+            }
+        })
+
+        $(document).on('blur input', Object.keys(TAX_INFORMATION_FIELD_RULES).map((id) => `#${id}`).join(', '), (event) => {
+            validateTaxInformationField($(event.currentTarget))
         })
 
         const $addressId = $('#address_id')

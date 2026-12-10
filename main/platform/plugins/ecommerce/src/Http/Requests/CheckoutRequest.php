@@ -46,6 +46,16 @@ class CheckoutRequest extends Request
             $taxInfo['company_email'] = strtolower(trim((string) $taxInfo['company_email']));
             $this->merge(['tax_information' => $taxInfo]);
         }
+
+        $taxInfo = $this->input('tax_information', []);
+        if (is_array($taxInfo)) {
+            foreach (['company_name', 'company_address', 'company_tax_code'] as $field) {
+                if (isset($taxInfo[$field]) && is_string($taxInfo[$field])) {
+                    $taxInfo[$field] = trim($taxInfo[$field]);
+                }
+            }
+            $this->merge(['tax_information' => $taxInfo]);
+        }
     }
 
     protected function mergeSavedAddressData(): void
@@ -161,6 +171,7 @@ class CheckoutRequest extends Request
                 'with_tax_information' => ['nullable', 'bool'],
                 'tax_information' => ['array'],
                 'tax_information.company_tax_code' => [
+                    'bail',
                     'required_if:with_tax_information,1',
                     'nullable',
                     'string',
@@ -169,23 +180,29 @@ class CheckoutRequest extends Request
                     'regex:/^[A-Za-z0-9-]+$/',
                 ],
                 'tax_information.company_name' => [
+                    'bail',
                     'required_if:with_tax_information,1',
                     'nullable',
                     'string',
                     'min:3',
                     'max:120',
+                    'regex:/^[\p{L}\p{N}\s.,&\'\-()]+$/u',
+                    'regex:/[\p{L}]/u',
                 ],
                 'tax_information.company_address' => [
+                    'bail',
                     'required_if:with_tax_information,1',
                     'nullable',
                     'string',
                     'min:3',
                     'max:255',
+                    'regex:/^[\p{L}\p{N}\s.,\-\/#\']+$/u',
+                    'regex:/[\p{L}]/u',
                 ],
                 'tax_information.company_email' => [
                     'required_if:with_tax_information,1',
                     'nullable',
-                    'max:80',
+                    'max:60',
                     'email:rfc',
                     new EmailRule(),
                 ],
@@ -196,7 +213,7 @@ class CheckoutRequest extends Request
             $isDigitalOnly = EcommerceHelper::countDigitalProducts($products) == $products->count();
 
             if ($isDigitalOnly) {
-                $rules['address.name'] = ['required', 'string', 'min:3', 'max:120', 'regex:/^[\pL\s.\'-]+$/u'];
+                $rules['address.name'] = ['required', 'string', 'min:3', 'max:120', 'regex:/^[\p{L}\s.\'-]+$/u'];
                 $rules['address.email'] = ['required', 'email:rfc', new EmailRule(), 'max:60', 'min:6'];
             } else {
                 $rules = array_merge($rules, EcommerceHelper::getCustomerAddressValidationRules('address.'));
@@ -209,7 +226,7 @@ class CheckoutRequest extends Request
             $rules['password'] = ['required', 'string', 'min:6'];
             $rules['password_confirmation'] = 'required|same:password';
             $rules['address.email'] = ['required', 'email:rfc', new EmailRule(), Rule::unique((new Customer())->getTable(), 'email')];
-            $rules['address.name'] = ['required', 'string', 'min:3', 'max:120', 'regex:/^[\pL\s.\'-]+$/u'];
+            $rules['address.name'] = ['required', 'string', 'min:3', 'max:120', 'regex:/^[\p{L}\s.\'-]+$/u'];
         }
 
         $availableMandatoryFields = EcommerceHelper::getEnabledMandatoryFieldsAtCheckout();
@@ -258,7 +275,18 @@ class CheckoutRequest extends Request
             'billing_address.address.min' => __('The billing address must be at least 3 characters.'),
             'billing_address.zip_code.required' => __('Please enter billing zip/PIN code.'),
             'billing_address.zip_code.regex' => __('The billing zip/PIN code format is invalid.'),
-            'tax_information.company_tax_code.regex' => __('The tax code format is invalid. It should contain only alphanumeric characters and hyphens.'),
+            'tax_information.company_name.required_if' => __('Please enter the company name.'),
+            'tax_information.company_name.regex' => __('Please enter a valid company name.'),
+            'tax_information.company_name.min' => __('Please enter a valid company name.'),
+            'tax_information.company_name.max' => __('Please enter a valid company name.'),
+            'tax_information.company_address.required_if' => __('Please enter the company address.'),
+            'tax_information.company_address.regex' => __('Please enter a valid company address.'),
+            'tax_information.company_address.min' => __('Please enter a valid company address.'),
+            'tax_information.company_address.max' => __('Please enter a valid company address.'),
+            'tax_information.company_tax_code.required_if' => __('Please enter the company code.'),
+            'tax_information.company_tax_code.regex' => __('Please enter a valid company code.'),
+            'tax_information.company_tax_code.min' => __('Please enter a valid company code.'),
+            'tax_information.company_tax_code.max' => __('Please enter a valid company code.'),
         ]);
     }
 
@@ -281,6 +309,9 @@ class CheckoutRequest extends Request
             'billing_address.country' => __('Billing Country'),
             'billing_address.address' => __('Billing Address'),
             'billing_address.zip_code' => __('Billing Zipcode / PIN Code'),
+            'tax_information.company_name' => __('Company Name'),
+            'tax_information.company_address' => __('Company Address'),
+            'tax_information.company_tax_code' => __('Company Code'),
         ];
     }
 
