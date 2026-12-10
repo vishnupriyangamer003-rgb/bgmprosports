@@ -58,7 +58,10 @@
             </div>
         @endif
     @endif
-    <div class="tp-header-action-item d-lg-none tp-header-action-item-menu">
+    @php
+        $mobileMenuClass = ($mobileMenuBreakpoint ?? 'lg') === 'xl' ? 'd-xl-none' : 'd-lg-none';
+    @endphp
+    <div class="tp-header-action-item {{ $mobileMenuClass }} tp-header-action-item-menu">
         <button type="button" class="tp-header-action-btn tp-offcanvas-open-btn" aria-label="{{ __('Open menu') }}">
             <svg xmlns="http://www.w3.org/2000/svg" width="30" height="16" viewBox="0 0 30 16">
                 <rect x="10" width="20" height="2" fill="currentColor"/>

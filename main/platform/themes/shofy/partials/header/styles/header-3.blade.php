@@ -1,33 +1,19 @@
-@if(
-    is_plugin_active('announcement')
-    && ! \ArchiElite\Announcement\AnnouncementHelper::isHideOnMobile()
-    && \ArchiElite\Announcement\Models\Announcement::query()->available()->exists()
-)
-    <style>
-        @media (max-width: 767px) {
-            .tp-header-transparent {
-                top: 3.5rem;
-            }
-        }
-    </style>
-@endif
-
 <header>
-    {!! Theme::partial('header.top', ['colorMode' => 'light', 'headerTopClass' => 'container-fluid pl-45 pr-45', 'showUserMenu' => true]) !!}
+    {!! Theme::partial('header.top', ['colorMode' => 'light', 'headerTopClass' => 'container-fluid px-2 px-lg-3', 'showUserMenu' => true]) !!}
 
     <div
         id="header-sticky"
-        @class(['tp-header-area tp-header-sticky has-dark-logo tp-header-height', 'header-main' => ! Theme::get('hasSlider'), 'tp-header-style-transparent-white tp-header-transparent' => Theme::get('hasSlider')])
+        class="tp-header-area tp-header-sticky has-dark-logo tp-header-height header-main"
         {!! Theme::partial('header.sticky-data') !!}
     >
-        <div class="tp-header-bottom-3 pl-35 pr-35" style="background-color: {{ $headerMainBackgroundColor }}; color: {{ $headerMainTextColor }}">
+        <div class="tp-header-bottom-3 px-2 px-lg-3" style="background-color: {{ $headerMainBackgroundColor }}; color: {{ $headerMainTextColor }}">
             <div class="container-fluid">
-                <div class="row align-items-center">
-                    <div class="col-xl-2 col-lg-2 col-6">
-                        {!! Theme::partial('header.logo', ['hasLogoLight' => true]) !!}
+                <div class="row g-2 align-items-center justify-content-between flex-nowrap">
+                    <div class="col-auto ps-0">
+                        {!! Theme::partial('header.logo', ['hasLogoLight' => true, 'logoHeight' => 84]) !!}
                     </div>
-                    <div class="col-xl-8 col-lg-8 d-none d-lg-block">
-                        <div class="main-menu menu-style-3 p-relative d-flex align-items-center justify-content-center">
+                    <div class="col d-none d-xl-flex justify-content-center min-w-0">
+                        <div class="main-menu menu-style-3 p-relative d-flex align-items-center justify-content-center w-100">
                             <nav class="tp-main-menu-content">
                                 {!! Menu::renderMenuLocation('main-menu', ['view' => 'main-menu']) !!}
                             </nav>
@@ -40,8 +26,8 @@
                             </div>
                         @endif
                     </div>
-                    <div class="col-xl-2 col-lg-2 col-6">
-                        {!! Theme::partial('header.actions', ['class' => 'justify-content-end ml-50', 'showSearchButton' => true]) !!}
+                    <div class="col-auto">
+                        {!! Theme::partial('header.actions', ['class' => 'justify-content-end', 'showSearchButton' => true, 'mobileMenuBreakpoint' => 'xl']) !!}
                     </div>
                 </div>
             </div>

@@ -1,6 +1,7 @@
 @php
     $colorMode ??= 'light';
     $showUserMenu ??= false;
+    $showGuestAuthLinks ??= true;
     $announcements = apply_filters('announcement_display_html', null);
     $currencies = collect();
     $hasCurrencies = false;
@@ -15,11 +16,16 @@
     style="background-color: {{ theme_option('header_top_background_color', $headerTopBackgroundColor) }}; color: {{ $headerTopTextColor }}"
 >
     <div @class([$headerTopClass ?? null])>
-        <div class="d-flex flex-wrap align-items-center justify-content-between">
-            <div class="position-relative">
-                {!! $announcements !!}
+        <div class="tp-header-top-row d-flex flex-nowrap align-items-center justify-content-between gap-3">
+            <div class="tp-header-top-left flex-grow-1 min-w-0">
+                {!! Theme::partial('header.marquee-bar') !!}
+                @if ($announcements)
+                    <div class="position-relative">
+                        {!! $announcements !!}
+                    </div>
+                @endif
             </div>
-            <div>
+            <div class="tp-header-top-right-wrap flex-shrink-0 d-none d-lg-flex justify-content-end">
                 <div @class(['tp-header-top-right d-flex align-items-center justify-content-end', 'tp-header-top-black' => $colorMode === 'light'])>
                     <div class="tp-header-top-menu d-none d-lg-flex align-items-center justify-content-end">
                         {!! Theme::partial('language-switcher', ['type' => 'desktop']) !!}
@@ -54,13 +60,15 @@
                                     </ul>
                                 </div>
                             @else
-                                <div class="tp-header-top-menu-item tp-header-setting">
-                                    <a href="{{ route('customer.login') }}">{{ __('Login') }}</a>
-                                </div>
-                                @if(EcommerceHelper::isCustomerRegistrationEnabled())
-                                <div class="tp-header-top-menu-item tp-header-setting">
-                                    <a href="{{ route('customer.register') }}">{{ __('Register') }}</a>
-                                </div>
+                                @if ($showGuestAuthLinks)
+                                    <div class="tp-header-top-menu-item tp-header-setting">
+                                        <a href="{{ route('customer.login') }}">{{ __('Login') }}</a>
+                                    </div>
+                                    @if(EcommerceHelper::isCustomerRegistrationEnabled())
+                                    <div class="tp-header-top-menu-item tp-header-setting">
+                                        <a href="{{ route('customer.register') }}">{{ __('Register') }}</a>
+                                    </div>
+                                    @endif
                                 @endif
                             @endauth
                         @endif
