@@ -703,12 +703,19 @@
                         const applyMaxLength = function() {
                             const countryData = iti.getSelectedCountryData();
                             const dialCode = countryData && countryData.dialCode ? String(countryData.dialCode) : null;
-                            if (dialCode && countryPhoneRules[dialCode]) {
-                                const rule = countryPhoneRules[dialCode];
-                                element.setAttribute('maxlength', rule.max);
-                            } else {
-                                element.setAttribute('maxlength', 15);
-                            }
+                            const digitMax = (dialCode && countryPhoneRules[dialCode]) ?
+                                countryPhoneRules[dialCode].max : 15;
+
+                            element.dataset.phoneDigitMax = digitMax;
+
+                            // The native maxlength attribute counts every character, including
+                            // the spaces/dashes/parentheses intlTelInput inserts while
+                            // live-formatting the number. Setting it to the raw digit count
+                            // blocks the final keystroke of a valid number before the
+                            // digit-based slicing below ever runs (e.g. a 10-digit Indian
+                            // number formatted as "XXXXX XXXXX" is 11 characters). Give it
+                            // generous headroom and enforce the real digit cap separately.
+                            element.setAttribute('maxlength', digitMax + 6);
                         };
 
                         applyMaxLength();
@@ -719,7 +726,7 @@
 
                         element.addEventListener('input', function(event) {
                             applyMaxLength();
-                            const max = parseInt(element.getAttribute('maxlength')) || 15;
+                            const max = parseInt(element.dataset.phoneDigitMax) || 15;
                             const digits = element.value.replace(/\D/g, '');
                             if (element.value && !element.value.startsWith('+') && digits.length > max) {
                                 element.value = digits.slice(0, max);
