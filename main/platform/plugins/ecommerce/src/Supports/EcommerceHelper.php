@@ -734,7 +734,7 @@ class EcommerceHelper
     public function getCustomerAddressValidationRules(?string $prefix = ''): array
     {
         $rules = [
-            $prefix . 'name' => ['required', 'string', 'min:3', 'max:120', 'regex:/^[\pL\s.\'-]+$/u'],
+            $prefix . 'name' => ['required', 'string', 'min:3', 'max:120', 'regex:/^[\p{L}\s.\'-]+$/u'],
             $prefix . 'email' => [
                 'nullable',
                 'string',

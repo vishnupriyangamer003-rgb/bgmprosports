@@ -194,7 +194,7 @@ class HookServiceProvider extends ServiceProvider
                             'string',
                             'min:2',
                             'max:120',
-                            'regex:/\pL/u',
+                            'regex:/\p{L}/u',
                         ],
                         'shop_phone' => array_merge([
                             'nullable',

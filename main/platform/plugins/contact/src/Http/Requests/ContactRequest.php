@@ -54,7 +54,7 @@ class ContactRequest extends Request
     public function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'min:2', 'max:60', 'regex:/^[\pL\s.\'-]+$/u'],
+            'name' => ['required', 'string', 'min:2', 'max:60', 'regex:/^[\p{L}\s.\'-]+$/u'],
             'email' => [
                 'required',
                 'string',

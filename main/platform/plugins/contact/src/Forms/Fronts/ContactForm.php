@@ -123,7 +123,7 @@ class ContactForm extends FormFront
                                     ->wrapperAttributes(['class' => $this->formInputWrapperClass])
                                     ->cssClass($this->formInputClass)
                                     ->maxLength(-1)
-                                    ->addAttribute('pattern', "^[\pL\s.'-]+$")
+                                    ->addAttribute('pattern', "^[\p{L}\s.'-]+$")
                                     ->addAttribute('title', 'The name must only contain letters, spaces, hyphens, and dots.')
                             );
                     })

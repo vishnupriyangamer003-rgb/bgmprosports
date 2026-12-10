@@ -24,7 +24,7 @@ class RegisterRequest extends Request
     public function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'max:120', 'min:2', "regex:/^[\pL\s.'-]+$/u"],
+            'name' => ['required', 'string', 'max:120', 'min:2', "regex:/^[\p{L}\s.'-]+$/u"],
             'email' => [
                 'nullable',
                 'string',
