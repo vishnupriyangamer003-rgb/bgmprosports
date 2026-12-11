@@ -364,9 +364,7 @@ class HookServiceProvider extends ServiceProvider
                                 )
                             )
                             ->append(
-                                '</div><div class="d-flex justify-content-between"><button type="button" class="btn btn-link btn-sm px-0 js-regenerate-shop-url">'
-                                . trans('plugins/marketplace::store.forms.regenerate_shop_url')
-                                . '</button><span class="shop-url-char-counter form-text"></span></div>'
+                                '</div><div class="d-flex justify-content-end"><span class="shop-url-char-counter form-text"></span></div>'
                             )
                             ->helperText(trans('plugins/marketplace::store.forms.shop_url_helper'))
                             ->required(),

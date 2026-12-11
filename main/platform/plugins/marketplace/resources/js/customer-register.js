@@ -159,12 +159,12 @@ var SHOP_URL_REGEX = /^(?=.{3,50}$)(?=.*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$
             syncVendorFields($(this))
         })
 
-        // Shop Name -> Shop URL auto-suggest, only until the seller manually
-        // edits the Shop URL field themselves.
+        // Shop Name -> Shop URL auto-suggest. Shop URL always mirrors the current
+        // Shop Name as it's typed.
         $(document).on('input', 'input[name="shop_name"]', function () {
             var $shopUrl = $(this).closest('form').find('input[name="shop_url"]')
 
-            if (!$shopUrl.length || $shopUrl.data('manually-edited')) {
+            if (!$shopUrl.length) {
                 return
             }
 
@@ -176,10 +176,6 @@ var SHOP_URL_REGEX = /^(?=.{3,50}$)(?=.*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$
         })
 
         $(document).on('input', 'input[name="shop_url"]', function () {
-            if (!autoFilling) {
-                $(this).data('manually-edited', true)
-            }
-
             // Keep stored input clean (lower-cased, disallowed characters stripped)
             // while leaving format feedback (length/reserved/etc.) to validation.
             var filtered = this.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
@@ -193,23 +189,6 @@ var SHOP_URL_REGEX = /^(?=.{3,50}$)(?=.*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$
 
         $(document).on('blur change', 'input[name="shop_url"]', function () {
             handleShopUrlInput($(this))
-        })
-
-        $(document).on('click', '.js-regenerate-shop-url', function (e) {
-            e.preventDefault()
-
-            var $button = $(this)
-            var form = $button.closest('form')
-            var $shopUrl = form.find('input[name="shop_url"]')
-            var $shopName = form.find('input[name="shop_name"]')
-
-            $shopUrl.data('manually-edited', false)
-
-            autoFilling = true
-            $shopUrl.val(slugify($shopName.val()))
-            autoFilling = false
-
-            handleShopUrlInput($shopUrl)
         })
 
         // Phone inputs: digits only, capped (10 for +1 / +91, otherwise 15).

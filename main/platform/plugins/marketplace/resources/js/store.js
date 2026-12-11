@@ -78,7 +78,7 @@ $(() => {
             const $shopName = $(this)
             const $shopUrl = $shopName.closest('form').find('#shop-url')
 
-            if (!$shopUrl.length || $shopUrl.data('isNewStore') !== 1 || $shopUrl.data('manually-edited')) {
+            if (!$shopUrl.length || $shopUrl.data('isNewStore') !== 1) {
                 return
             }
 
@@ -92,10 +92,6 @@ $(() => {
         .on('keyup', '#shop-url', function () {
             const $input = $(this)
             const displayURL = $input.closest('.shop-url-wrapper').find('small')
-
-            if (!autoFilling) {
-                $input.data('manually-edited', true)
-            }
 
             displayURL.html(`${displayURL.data('base-url')}/<strong>${this.value.toLowerCase()}</strong>`)
 
