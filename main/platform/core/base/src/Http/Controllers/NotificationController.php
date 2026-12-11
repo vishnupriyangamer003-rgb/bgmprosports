@@ -38,10 +38,13 @@ class NotificationController extends BaseController
 
     public function destroy(int|string $id): BaseHttpResponse
     {
-        $notificationItem = AdminNotification::query()->findOrFail($id);
-        $notificationItem->delete();
+        $notificationItem = AdminNotification::query()->find($id);
 
-        $this->clearNotificationCountCache();
+        if ($notificationItem) {
+            $notificationItem->delete();
+
+            $this->clearNotificationCountCache();
+        }
 
         /**
          * @var AdminNotificationQueryBuilder $adminQuery
@@ -74,9 +77,13 @@ class NotificationController extends BaseController
     public function read(int|string $id): RedirectResponse
     {
         /**
-         * @var AdminNotification $notificationItem
+         * @var AdminNotification|null $notificationItem
          */
-        $notificationItem = AdminNotification::query()->findOrFail($id);
+        $notificationItem = AdminNotification::query()->find($id);
+
+        if (! $notificationItem) {
+            return redirect()->back();
+        }
 
         if ($notificationItem->read_at === null) {
             $notificationItem->markAsRead();
