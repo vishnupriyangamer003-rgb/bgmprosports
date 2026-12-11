@@ -20,7 +20,7 @@ class InvoiceSettingRequest extends Request
                 'min:2',
                 'max:120',
                 'regex:/^[\p{L}\p{N}\s.,&\'\-()]+$/u',
-                'regex:/[\p{L}]/u',
+                'regex:/^(?=.*\p{L}).*$/u',
             ],
             'company_address_for_invoicing' => [
                 'nullable',
@@ -28,7 +28,7 @@ class InvoiceSettingRequest extends Request
                 'min:3',
                 'max:255',
                 'regex:/^[\p{L}\p{N}\s.,\-\/#\']+$/u',
-                'regex:/[\p{L}]/u',
+                'regex:/^(?=.*\p{L}).*$/u',
             ],
             'company_country_for_invoicing' => ['nullable', 'string', 'max:120'],
             'company_state_for_invoicing' => ['nullable', 'string', 'max:120'],
