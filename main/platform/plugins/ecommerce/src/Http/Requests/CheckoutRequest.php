@@ -286,6 +286,8 @@ class CheckoutRequest extends Request
             'tax_information.company_tax_code.min' => __('Please enter a valid company code.'),
             'tax_information.company_tax_code.max' => __('Please enter a valid company code.'),
             'tax_information.company_email.required_if' => __('Please enter the company email.'),
+            'tax_information.company_email.email' => __('Please enter a valid company email address.'),
+            'tax_information.company_email.max' => __('Please enter a valid company email address.'),
         ]);
     }
 
@@ -311,6 +313,7 @@ class CheckoutRequest extends Request
             'tax_information.company_name' => __('Company Name'),
             'tax_information.company_address' => __('Company Address'),
             'tax_information.company_tax_code' => __('Company Code'),
+            'tax_information.company_email' => __('Company Email'),
         ];
     }
 
