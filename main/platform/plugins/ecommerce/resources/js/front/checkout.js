@@ -93,6 +93,24 @@ const validateTaxInformationField = ($input) => {
     return true
 }
 
+const validateTaxInformationSection = () => {
+    if (!$('#with_tax_information').is(':checked')) {
+        return null
+    }
+
+    let firstTaxError = null
+
+    $.each(Object.keys(TAX_INFORMATION_FIELD_RULES), (index, id) => {
+        const $input = $(`#${id}`)
+
+        if ($input.length && !validateTaxInformationField($input) && !firstTaxError) {
+            firstTaxError = $input.siblings('.invalid-feedback').text()
+        }
+    })
+
+    return firstTaxError
+}
+
 class MainCheckout {
     constructor() {
         new CheckoutAddress().init()
@@ -208,27 +226,17 @@ class MainCheckout {
                 }))
             }
 
-            if ($('#with_tax_information').is(':checked')) {
-                let firstTaxError = null
+            const firstTaxError = validateTaxInformationSection()
 
-                $.each(Object.keys(TAX_INFORMATION_FIELD_RULES), (index, id) => {
-                    const $input = $(`#${id}`)
+            if (firstTaxError) {
+                event.preventDefault()
+                event.stopImmediatePropagation()
 
-                    if ($input.length && !validateTaxInformationField($input) && !firstTaxError) {
-                        firstTaxError = $input.siblings('.invalid-feedback').text()
-                    }
-                })
+                MainCheckout.showError(firstTaxError)
 
-                if (firstTaxError) {
-                    event.preventDefault()
-                    event.stopImmediatePropagation()
-
-                    MainCheckout.showError(firstTaxError)
-
-                    document.dispatchEvent(new CustomEvent('checkout:validation-failed', {
-                        detail: { field: 'tax_information', message: firstTaxError }
-                    }))
-                }
+                document.dispatchEvent(new CustomEvent('checkout:validation-failed', {
+                    detail: { field: 'tax_information', message: firstTaxError }
+                }))
             }
         }, true)
 
@@ -444,6 +452,10 @@ class MainCheckout {
             _self.closest('.form-group').find('.text-danger').remove()
             const $form = _self.closest('form')
 
+            if (validateTaxInformationSection()) {
+                return
+            }
+
             if (validatedFormFields() && $form.valid && $form.valid()) {
                 $.ajax({
                     type: 'POST',
@@ -484,6 +496,10 @@ class MainCheckout {
                 if ($city.length && !$city.val() && changedId !== 'address_state') {
                     return
                 }
+            }
+
+            if (validateTaxInformationSection()) {
+                return
             }
 
             $.ajax({
