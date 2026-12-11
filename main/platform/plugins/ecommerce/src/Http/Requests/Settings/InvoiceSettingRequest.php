@@ -19,16 +19,14 @@ class InvoiceSettingRequest extends Request
                 'string',
                 'min:2',
                 'max:120',
-                'regex:/^[\p{L}\p{N}\s.,&\'\-()]+$/u',
-                'regex:/^(?=.*\p{L}).*$/u',
+                'regex:/^(?=.*\p{L}{2,})[\p{L}\p{N}\s.,&\'\-()]+$/u',
             ],
             'company_address_for_invoicing' => [
                 'nullable',
                 'string',
                 'min:3',
                 'max:255',
-                'regex:/^[\p{L}\p{N}\s.,\-\/#\']+$/u',
-                'regex:/^(?=.*\p{L}).*$/u',
+                'regex:/^(?=.*\p{L}{2,})[\p{L}\p{N}\s.,\-\/#\']+$/u',
             ],
             'company_country_for_invoicing' => ['nullable', 'string', 'max:120'],
             'company_state_for_invoicing' => ['nullable', 'string', 'max:120'],
@@ -51,8 +49,8 @@ class InvoiceSettingRequest extends Request
     public function messages(): array
     {
         return [
-            'company_name_for_invoicing.regex' => __('The company name must only contain letters, numbers, spaces, and the characters & . , \' - ( ), and cannot be numbers or symbols only.'),
-            'company_address_for_invoicing.regex' => __('The company address must only contain letters, numbers, spaces, and the characters . , - / # \', and cannot be numbers or symbols only.'),
+            'company_name_for_invoicing.regex' => __('The company name must contain at least one real word (2 or more letters) and may only use letters, numbers, spaces, and the characters & . , \' - ( ).'),
+            'company_address_for_invoicing.regex' => __('The company address must contain at least one real word (2 or more letters) and may only use letters, numbers, spaces, and the characters . , - / # \'.'),
             'invoice_code_prefix.regex' => __('The invoice code prefix must only contain letters, numbers, hyphens, and underscores.'),
         ];
     }

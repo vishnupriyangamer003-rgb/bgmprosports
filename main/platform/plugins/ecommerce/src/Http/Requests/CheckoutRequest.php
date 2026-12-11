@@ -186,8 +186,7 @@ class CheckoutRequest extends Request
                     'string',
                     'min:3',
                     'max:120',
-                    'regex:/^[\p{L}\p{N}\s.,&\'\-()]+$/u',
-                    'regex:/^(?=.*\p{L}).*$/u',
+                    'regex:/^(?=.*\p{L}{2,})[\p{L}\p{N}\s.,&\'\-()]+$/u',
                 ],
                 'tax_information.company_address' => [
                     'bail',
@@ -196,8 +195,7 @@ class CheckoutRequest extends Request
                     'string',
                     'min:3',
                     'max:255',
-                    'regex:/^[\p{L}\p{N}\s.,\-\/#\']+$/u',
-                    'regex:/^(?=.*\p{L}).*$/u',
+                    'regex:/^(?=.*\p{L}{2,})[\p{L}\p{N}\s.,\-\/#\']+$/u',
                 ],
                 'tax_information.company_email' => [
                     'required_if:with_tax_information,1',
