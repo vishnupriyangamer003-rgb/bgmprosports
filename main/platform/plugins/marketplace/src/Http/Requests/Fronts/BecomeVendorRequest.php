@@ -15,10 +15,15 @@ class BecomeVendorRequest extends Request
         return [
             'shop_name' => ['required', 'string', 'min:2'],
             'shop_phone' => ['required', 'string', ...BaseHelper::getPhoneValidationRule(true)],
-            'shop_url' => ['required', 'string', 'max:200'],
+            'shop_url' => MarketplaceHelper::getShopUrlValidationRules(),
             'agree_terms_and_policy' => ['sometimes', 'accepted:1'],
             'certificate_file' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:' . $maxSize],
             'government_id_file' => ['sometimes', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:' . $maxSize],
         ];
+    }
+
+    public function messages(): array
+    {
+        return MarketplaceHelper::getShopUrlValidationMessages();
     }
 }

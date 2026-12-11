@@ -15,10 +15,13 @@
             id="shop-url"
             name="slug"
             :data-url="route('public.ajax.check-store-url')"
+            :data-reserved="implode(',', \Botble\Marketplace\Facades\MarketplaceHelper::getReservedShopUrls())"
             :value="old('slug', $store->slug)"
             :placeholder="trans('plugins/marketplace::store.shop_url')"
             :required="true"
             dir="ltr"
+            data-is-new-store="{{ $store->id ? '0' : '1' }}"
+            maxlength="50"
             style="direction: ltr; text-align: left;"
         >
             <x-core::form.helper-text data-base-url="{{ route('public.store', old('slug', '/') ?: '/') }}">
@@ -27,6 +30,7 @@
             <x-core::form.helper-text>
                 {{ trans('plugins/marketplace::store.forms.shop_url_helper') }}
             </x-core::form.helper-text>
+            <span class="shop-url-char-counter form-text"></span>
         </x-core::form.text-input>
     </div>
 </div>

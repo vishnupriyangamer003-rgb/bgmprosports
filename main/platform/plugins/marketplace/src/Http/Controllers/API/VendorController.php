@@ -7,8 +7,6 @@ use Botble\Ecommerce\Models\Customer;
 use Botble\Marketplace\Facades\MarketplaceHelper;
 use Botble\Marketplace\Http\Requests\API\BecomeVendorRequest;
 use Botble\Marketplace\Http\Requests\API\RegisterVendorRequest;
-use Botble\Marketplace\Models\Store;
-use Botble\Slug\Facades\SlugHelper;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -35,12 +33,7 @@ class VendorController extends BaseApiController
     {
         abort_unless(MarketplaceHelper::isVendorRegistrationEnabled(), 404);
 
-        $existing = SlugHelper::getSlug(
-            $request->input('shop_url'),
-            SlugHelper::getPrefix(Store::class)
-        );
-
-        if ($existing) {
+        if (MarketplaceHelper::isShopUrlTaken($request->input('shop_url'))) {
             return $this
                 ->httpResponse()
                 ->setError()
@@ -118,12 +111,7 @@ class VendorController extends BaseApiController
                 ->toApiResponse();
         }
 
-        $existing = SlugHelper::getSlug(
-            $request->input('shop_url'),
-            SlugHelper::getPrefix(Store::class)
-        );
-
-        if ($existing) {
+        if (MarketplaceHelper::isShopUrlTaken($request->input('shop_url'))) {
             return $this
                 ->httpResponse()
                 ->setError()

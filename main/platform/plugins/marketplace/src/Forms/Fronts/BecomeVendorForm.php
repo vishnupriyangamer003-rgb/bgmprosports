@@ -60,6 +60,8 @@ class BecomeVendorForm extends FormAbstract
                     ->label(trans('plugins/marketplace::store.forms.shop_url'))
                     ->attributes([
                         'data-url' => route('public.ajax.check-store-url'),
+                        'data-reserved' => implode(',', MarketplaceHelper::getReservedShopUrls()),
+                        'maxlength' => '50',
                         'style' => 'direction: ltr; text-align: left;',
                     ])
                     ->placeholder(trans('plugins/marketplace::store.forms.shop_url_placeholder'))
@@ -70,7 +72,11 @@ class BecomeVendorForm extends FormAbstract
                             route('public.store', ['slug' => '/'])
                         )
                     )
-                    ->append('</div>')
+                    ->append(
+                        '</div><div class="d-flex justify-content-between"><button type="button" class="btn btn-link btn-sm px-0 js-regenerate-shop-url">'
+                        . trans('plugins/marketplace::store.forms.regenerate_shop_url')
+                        . '</button><span class="shop-url-char-counter form-text"></span></div>'
+                    )
                     ->helperText(trans('plugins/marketplace::store.forms.shop_url_helper'))
                     ->required(),
             )

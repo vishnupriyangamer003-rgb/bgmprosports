@@ -110,9 +110,7 @@ class BecomeVendorController extends BaseController
 
         abort_if($customer->is_vendor, 404);
 
-        $existing = SlugHelper::getSlug($request->input('shop_url'), SlugHelper::getPrefix(Store::class));
-
-        if ($existing) {
+        if (MarketplaceHelper::isShopUrlTaken($request->input('shop_url'))) {
             return $this
                 ->httpResponse()
                 ->setError()
@@ -138,6 +136,13 @@ class BecomeVendorController extends BaseController
             || ($customer->certificate_of_incorporation && $customer->government_id)), 404);
 
         $store = $customer->store;
+
+        if (MarketplaceHelper::isShopUrlTaken($request->input('shop_url'), $store->id)) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage(trans('plugins/marketplace::store.forms.shop_url_existing'));
+        }
 
         $store->name = $request->input('shop_name');
         $store->phone = $request->input('shop_phone');

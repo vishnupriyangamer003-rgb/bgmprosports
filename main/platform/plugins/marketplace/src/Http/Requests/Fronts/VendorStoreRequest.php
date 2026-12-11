@@ -29,4 +29,9 @@ class VendorStoreRequest extends StoreRequest
 
         return $rules;
     }
+
+    protected function getStoreId(): int|string|null
+    {
+        return auth('customer')->user()->store?->id;
+    }
 }

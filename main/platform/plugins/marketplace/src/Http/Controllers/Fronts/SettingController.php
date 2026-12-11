@@ -16,7 +16,6 @@ use Botble\Marketplace\Http\Requests\PayoutInformationSettingRequest;
 use Botble\Marketplace\Http\Requests\TaxInformationSettingRequest;
 use Botble\Marketplace\Models\Store;
 use Botble\Media\Facades\RvMedia;
-use Botble\Slug\Facades\SlugHelper;
 
 class SettingController extends BaseController
 {
@@ -55,9 +54,7 @@ class SettingController extends BaseController
 
             $store = $form->getModel();
 
-            $existing = SlugHelper::getSlug($request->input('slug'), SlugHelper::getPrefix(Store::class));
-
-            if ($existing && $existing->reference_id != $store->getKey()) {
+            if (MarketplaceHelper::isShopUrlTaken($request->input('slug'), $store->getKey())) {
                 return $this->httpResponse()->setError()->setMessage(trans('plugins/marketplace::store.forms.shop_url_existing'));
             }
 

@@ -176,11 +176,9 @@ class PublicStoreController extends BaseController
         $slug = $request->input('url');
         $slug = Str::slug($slug, '-', ! SlugHelper::turnOffAutomaticUrlTranslationIntoLatin() ? 'en' : false);
 
-        $existing = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Store::class));
-
         $this->httpResponse()->setData(['slug' => $slug]);
 
-        if ($existing && $existing->reference_id != $request->input('reference_id')) {
+        if (MarketplaceHelper::isShopUrlTaken($slug, $request->input('reference_id'))) {
             return $this->httpResponse()
                 ->setError()
                 ->setMessage(trans('plugins/marketplace::store.forms.not_available'));

@@ -10,8 +10,10 @@ use Botble\Ecommerce\Facades\EcommerceHelper;
 use Botble\Ecommerce\Facades\OrderHelper;
 use Botble\Ecommerce\Models\Order as OrderModel;
 use Botble\Ecommerce\Models\ProductCategory;
+use Botble\Marketplace\Models\Store;
 use Botble\Media\Facades\RvMedia;
 use Botble\Slug\Facades\SlugHelper;
+use Botble\Slug\Models\Slug;
 use Botble\Theme\Facades\Theme;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
@@ -155,6 +157,78 @@ class MarketplaceHelper
     public function allowVendorDeleteTheirOrders(): bool
     {
         return (bool) $this->getSetting('allow_vendor_delete_their_orders', true);
+    }
+
+    public function getShopUrlRegex(): string
+    {
+        return '/^(?=.{3,50}$)(?=.*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/';
+    }
+
+    public function getReservedShopUrls(): array
+    {
+        return apply_filters('marketplace_reserved_shop_urls', [
+            'admin',
+            'login',
+            'register',
+            'logout',
+            'checkout',
+            'api',
+            'cart',
+            'account',
+            'customer',
+            'password',
+            'dashboard',
+            'vendor',
+            'vendors',
+            'store',
+            'stores',
+            'products',
+            'product',
+            'orders',
+            'order',
+            'about',
+            'contact',
+            'terms',
+            'privacy',
+            'help',
+            'search',
+            'wishlist',
+            'compare',
+            'sitemap',
+            'rss',
+        ]);
+    }
+
+    public function getShopUrlValidationRules(bool $required = true): array
+    {
+        return [
+            $required ? 'required' : 'nullable',
+            'string',
+            'regex:' . $this->getShopUrlRegex(),
+            function (string $attribute, $value, \Closure $fail): void {
+                if ($value && in_array(Str::lower((string) $value), $this->getReservedShopUrls(), true)) {
+                    $fail(trans('plugins/marketplace::store.forms.shop_url_reserved'));
+                }
+            },
+        ];
+    }
+
+    public function getShopUrlValidationMessages(string $field = 'shop_url'): array
+    {
+        return [
+            $field . '.required' => trans('plugins/marketplace::store.forms.shop_url_required'),
+            $field . '.regex' => trans('plugins/marketplace::store.forms.shop_url_invalid_format'),
+        ];
+    }
+
+    public function isShopUrlTaken(string $slug, int|string|null $ignoreStoreId = null): bool
+    {
+        return Slug::query()
+            ->where('prefix', SlugHelper::getPrefix(Store::class))
+            ->where('reference_type', Store::class)
+            ->whereRaw('LOWER(`key`) = ?', [Str::lower($slug)])
+            ->when($ignoreStoreId, fn ($query) => $query->where('reference_id', '!=', $ignoreStoreId))
+            ->exists();
     }
 
     public function isEnabledMessagingSystem(): bool

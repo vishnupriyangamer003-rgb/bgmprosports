@@ -194,20 +194,16 @@ class HookServiceProvider extends ServiceProvider
                             'string',
                             'min:2',
                             'max:120',
-                            'regex:/\p{L}/u',
+                            'regex:/^(?=.*\p{L}).*$/u',
                         ],
                         'shop_phone' => array_merge([
                             'nullable',
                             'required_if:is_vendor,1',
                         ], explode('|', BaseHelper::getPhoneValidationRule()), [\Botble\Base\Rules\PhoneNumberRule::countryLength()]),
-                        'shop_url' => [
-                            'nullable',
-                            'required_if:is_vendor,1',
-                            'string',
-                            'min:2',
-                            'max:100',
-                            'regex:/^[a-z0-9-]+$/',
-                        ],
+                        'shop_url' => array_merge(
+                            ['required_if:is_vendor,1'],
+                            MarketplaceHelper::getShopUrlValidationRules(false)
+                        ),
                     ];
                 }, 45, 2);
 
@@ -227,15 +223,12 @@ class HookServiceProvider extends ServiceProvider
                         'is_vendor.required' => __('Please select an account type.'),
                         'is_vendor.in' => __('Please select an account type.'),
                         'shop_name.regex' => __('Please enter a valid shop name.'),
-                        'shop_url.regex' => __('Shop URL may only contain lowercase letters, numbers and hyphens.'),
-                    ];
+                    ] + MarketplaceHelper::getShopUrlValidationMessages('shop_url');
                 }, 45);
 
                 add_action('customer_register_validation', function ($request): void {
                     if (is_plugin_active('marketplace') && $request->input('is_vendor') == 1) {
-                        $existing = SlugHelper::getSlug($request->input('shop_url'), SlugHelper::getPrefix(Store::class));
-
-                        if ($existing) {
+                        if (MarketplaceHelper::isShopUrlTaken($request->input('shop_url'))) {
                             throw ValidationException::withMessages([
                                 'shop_url' => trans('plugins/marketplace::marketplace.shop_url_exists'),
                             ]);
@@ -359,6 +352,8 @@ class HookServiceProvider extends ServiceProvider
                             ->placeholder(trans('plugins/marketplace::store.store_url'))
                             ->attributes([
                                 'data-url' => route('public.ajax.check-store-url'),
+                                'data-reserved' => implode(',', MarketplaceHelper::getReservedShopUrls()),
+                                'maxlength' => '50',
                                 'style' => 'direction: ltr; text-align: left;',
                             ])
                             ->wrapperAttributes(['class' => 'shop-url-wrapper mb-3 position-relative'])
@@ -368,7 +363,11 @@ class HookServiceProvider extends ServiceProvider
                                     route('public.store', ['slug' => '/'])
                                 )
                             )
-                            ->append('</div>')
+                            ->append(
+                                '</div><div class="d-flex justify-content-between"><button type="button" class="btn btn-link btn-sm px-0 js-regenerate-shop-url">'
+                                . trans('plugins/marketplace::store.forms.regenerate_shop_url')
+                                . '</button><span class="shop-url-char-counter form-text"></span></div>'
+                            )
                             ->helperText(trans('plugins/marketplace::store.forms.shop_url_helper'))
                             ->required(),
                     )

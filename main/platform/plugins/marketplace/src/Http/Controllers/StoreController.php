@@ -51,6 +51,13 @@ class StoreController extends BaseController
 
     public function store(StoreRequest $request)
     {
+        if (MarketplaceHelper::isShopUrlTaken($request->input('slug'))) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage(trans('plugins/marketplace::store.forms.shop_url_existing'));
+        }
+
         $form = StoreForm::create()
             ->setRequest($request);
 
@@ -104,6 +111,13 @@ class StoreController extends BaseController
 
     public function update(Store $store, StoreRequest $request)
     {
+        if (MarketplaceHelper::isShopUrlTaken($request->input('slug'), $store->getKey())) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage(trans('plugins/marketplace::store.forms.shop_url_existing'));
+        }
+
         StoreForm::createFromModel($store)
             ->setRequest($request)
             ->save();

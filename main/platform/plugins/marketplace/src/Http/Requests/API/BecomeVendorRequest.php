@@ -3,6 +3,7 @@
 namespace Botble\Marketplace\Http\Requests\API;
 
 use Botble\Base\Facades\BaseHelper;
+use Botble\Marketplace\Facades\MarketplaceHelper;
 use Botble\Support\Http\Requests\Request;
 
 class BecomeVendorRequest extends Request
@@ -12,8 +13,13 @@ class BecomeVendorRequest extends Request
         return [
             'shop_name' => ['required', 'string', 'min:2', 'max:200'],
             'shop_phone' => ['required', 'string', ...BaseHelper::getPhoneValidationRule(true)],
-            'shop_url' => ['required', 'string', 'max:200', 'alpha_dash'],
+            'shop_url' => MarketplaceHelper::getShopUrlValidationRules(),
         ];
+    }
+
+    public function messages(): array
+    {
+        return MarketplaceHelper::getShopUrlValidationMessages();
     }
 
     public function bodyParameters(): array

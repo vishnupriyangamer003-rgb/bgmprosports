@@ -33,6 +33,11 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool isEnabledVendorCategoriesFilter()
  * @method static bool isChargeShippingPerVendor()
  * @method static \Illuminate\Support\Collection getCategoriesForVendor(string|int $storeId)
+ * @method static string getShopUrlRegex()
+ * @method static array getReservedShopUrls()
+ * @method static array getShopUrlValidationRules(bool $required = true)
+ * @method static array getShopUrlValidationMessages(string $field = 'shop_url')
+ * @method static bool isShopUrlTaken(string $slug, int|string|null $ignoreStoreId = null)
  *
  * @see \Botble\Marketplace\Supports\MarketplaceHelper
  */
