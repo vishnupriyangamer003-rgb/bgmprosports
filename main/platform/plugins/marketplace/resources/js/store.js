@@ -115,6 +115,7 @@ $(() => {
             }
 
             const token = ++shopUrlRequestToken
+            const requestedValue = $input.val()
 
             $button.addClass('btn-disabled').prop('disabled', true)
 
@@ -122,10 +123,16 @@ $(() => {
                 .make()
                 .withLoading($form.find('.shop-url-wrapper'))
                 .post($input.data('url'), {
-                    url: $input.val(),
+                    url: requestedValue,
                     reference_id: $form.find('input[name=reference_id]').val(),
                 })
                 .then(({ data }) => {
+                    // The field has changed since this request was sent: its format may now
+                    // be invalid, so leave whatever validateShopUrlFormat() already rendered alone.
+                    if ($input.val() !== requestedValue) {
+                        return
+                    }
+
                     if (token !== shopUrlRequestToken) {
                         return
                     }

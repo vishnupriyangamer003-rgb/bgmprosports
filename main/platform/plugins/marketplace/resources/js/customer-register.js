@@ -97,6 +97,12 @@ var SHOP_URL_REGEX = /^(?=.{3,50}$)(?=.*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$
                 form.find('button[type=submit]').prop('disabled', true)
             },
             success: function (response) {
+                // The field has changed since this request was sent: its format may now be
+                // invalid, so leave whatever validateShopUrlFormat() already rendered alone.
+                if ($input.val() !== url) {
+                    return
+                }
+
                 // A newer request has already started: this response is stale, ignore it.
                 if (token !== shopUrlRequestToken) {
                     return
