@@ -50,11 +50,16 @@ const TAX_INFORMATION_FIELD_RULES = {
         requiredMessage: 'Please enter the company code.',
         invalidMessage: 'Please enter a valid company code.',
     },
+    'tax-information-company-email': {
+        allowed: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        requiredMessage: 'Please enter the company email.',
+        invalidMessage: 'Please enter a valid company email address.',
+    },
 }
 
 const clearTaxInformationFieldState = ($input) => {
     $input.removeClass('is-invalid is-valid')
-    $input.siblings('.invalid-feedback, .valid-feedback').remove()
+    $input.closest('.form-group').find('.invalid-feedback, .valid-feedback').remove()
     $input.closest('.form-group').removeClass('field-is-invalid has-error')
 }
 

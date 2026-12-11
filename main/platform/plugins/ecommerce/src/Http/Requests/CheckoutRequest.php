@@ -285,6 +285,7 @@ class CheckoutRequest extends Request
             'tax_information.company_tax_code.regex' => __('Please enter a valid company code.'),
             'tax_information.company_tax_code.min' => __('Please enter a valid company code.'),
             'tax_information.company_tax_code.max' => __('Please enter a valid company code.'),
+            'tax_information.company_email.required_if' => __('Please enter the company email.'),
         ]);
     }
 
